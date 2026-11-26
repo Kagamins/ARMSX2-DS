@@ -86,6 +86,7 @@ namespace DualScreen
 		uint32_t crc = 0; // the game this program was compiled for, 0 = any
 		uint32_t divider = 1; // sample every Nth vsync
 		uint32_t max_hz = 60; // and never more often than this in real time
+		uint32_t tag = 0; // chosen by the installer, stamped on every state this program publishes
 		std::vector<Anchor> anchors;
 		std::vector<Watch> watches;
 		std::vector<WriteAction> actions;
@@ -153,6 +154,7 @@ namespace DualScreen
 			last_sample_ns_ = env.now_ns;
 
 			staged_.frame = frame_;
+			staged_.flags = p.tag;
 			staged_.epoch = epoch_;
 			if (epoch_event_pending_)
 			{
@@ -312,7 +314,7 @@ namespace DualScreen
 	// Little-endian, no padding beyond what is listed. Written by DsProfile.kt.
 	//
 	//   header, 24 bytes:  u32 magic "DSP1"   u16 version   u16 n_anchors   u16 n_watches
-	//                      u16 n_actions      u16 divider   u16 max_hz      u32 crc   u32 reserved
+	//                      u16 n_actions      u16 divider   u16 max_hz      u32 crc   u32 tag
 	//   anchor, 40 bytes:  u32 base   u8 depth   u8 has_guard   u16 reserved   i32 off[6]
 	//                      i32 guard_off   u32 guard_value
 	//   watch, 12 bytes:   u8 anchor   u8 flags (bit 0: event on change)   u16 channel   u16 dst
@@ -383,7 +385,7 @@ namespace DualScreen
 		p->divider = c.take<uint16_t>();
 		p->max_hz = c.take<uint16_t>();
 		p->crc = c.take<uint32_t>();
-		c.take<uint32_t>();
+		p->tag = c.take<uint32_t>();
 
 		if (n_anchors > kMaxAnchors || n_watches > kMaxWatches || n_actions > kMaxActions)
 			return fail("too many anchors, watches or actions");

@@ -69,6 +69,8 @@ object GameHud : GameHudView.Host {
     private val slots = arrayOfNulls<ByteBuffer>(3)
     private var events: ByteBuffer? = null
     private var nonce = 1
+    /** Stamped on every state the installed program publishes; states with another tag are stale. */
+    private var tag = 0
 
     private var macroToken = 0
     private var macroRunning = false
@@ -264,7 +266,8 @@ object GameHud : GameHudView.Host {
             return
         }
         try {
-            val compiled = DsProfileCompiler.compile(text, crc)
+            tag = (System.nanoTime().toInt() xor (tag * 31 + 1)) or 1
+            val compiled = DsProfileCompiler.compile(text, crc, tag)
             val error = NativeApp.dsInstallProgram(compiled.program)
             if (error != null) throw DsProfileException(error)
             NativeApp.dsSetWritesEnabled(allowWrites.value)
@@ -310,8 +313,9 @@ object GameHud : GameHudView.Host {
         if (current == null || v.visibility != View.VISIBLE) return
         val index = NativeApp.dsLatest()
         if (index in 0..2) {
-            if (slots[index] == null) slots[index] = NativeApp.dsSlot(index)
-            v.setSlot(slots[index])
+            val slot = slots[index] ?: NativeApp.dsSlot(index)?.order(ByteOrder.LITTLE_ENDIAN)?.also { slots[index] = it }
+            // A state left over from the previous profile would be decoded with the wrong tables.
+            if (slot != null && slot.getInt(4) == tag) v.setSlot(slot)
         }
         val buf = events ?: ByteBuffer.allocateDirect(64 * 16).order(ByteOrder.LITTLE_ENDIAN).also { events = it }
         val n = NativeApp.dsPollEvents(buf)

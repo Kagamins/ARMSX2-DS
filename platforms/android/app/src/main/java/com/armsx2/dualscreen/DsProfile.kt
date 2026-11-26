@@ -138,7 +138,11 @@ object DsProfileCompiler {
     /** Where a channel or a write lives: an anchor index (or NO_ANCHOR) plus an offset or address. */
     private class Place(val anchor: Int, val offset: Long)
 
-    fun compile(json: String, crc: Long): DsCompiled {
+    /**
+     * [tag] is stamped by the sampler on every state this program publishes, so the HUD can tell
+     * its own program's states from one a previous profile left behind.
+     */
+    fun compile(json: String, crc: Long, tag: Int = 0): DsCompiled {
         val root = try {
             JSONObject(json)
         } catch (e: Exception) {
@@ -386,7 +390,7 @@ object DsProfileCompiler {
         buf.putShort(divider.toShort())
         buf.putShort(maxHz.toShort())
         buf.putInt(if (wildcard) 0 else crc.toInt())
-        buf.putInt(0)
+        buf.putInt(tag)
         for (a in anchors.values) {
             buf.putInt(a.chain.base.toInt())
             buf.put(a.chain.offsets.size.toByte())

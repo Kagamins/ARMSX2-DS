@@ -26,7 +26,7 @@ namespace dsb
 	struct alignas(64) StateBlock
 	{
 		uint32_t frame; // publisher frame counter
-		uint32_t flags; // reserved
+		uint32_t flags; // the tag of the program that published this state (DsSampler.h)
 		uint64_t epoch; // bumps when a program is installed and when a save state loads
 		uint64_t valid[kMaxChannels / 64]; // one bit per channel: the value in payload is live
 		uint8_t payload[kPayload];

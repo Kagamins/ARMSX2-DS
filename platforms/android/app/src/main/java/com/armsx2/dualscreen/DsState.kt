@@ -5,7 +5,7 @@ import java.nio.ByteOrder
 
 /**
  * A decoded view of one state slot of the telemetry block (dsb::StateBlock in
- * pcsx2/DualScreen/DsbLayout.h): u32 frame, u32 flags, u64 epoch, four u64 valid words, then the
+ * pcsx2/DualScreen/DsbLayout.h): u32 frame, u32 program tag, u64 epoch, four u64 valid words, then the
  * 4096-byte payload the profile's channels index into.
  *
  * The HUD owns the slot it is handed until it asks for the next one, so reads here never race
@@ -23,6 +23,9 @@ class DsState {
 
     val attached: Boolean get() = buf != null
     val frame: Long get() = buf?.let { it.getInt(0).toLong() and 0xFFFFFFFFL } ?: 0L
+
+    /** The tag of the program that published this state. */
+    val tag: Int get() = buf?.getInt(4) ?: 0
     val epoch: Long get() = buf?.getLong(8) ?: 0L
 
     fun valid(c: DsChannel): Boolean {

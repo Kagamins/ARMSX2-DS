@@ -207,6 +207,7 @@ object SecondScreen {
         loadTempInterval()
         loadTopBar()
         loadIgnoredDisplays()
+        com.armsx2.dualscreen.GameHud.load()
     }
 
     fun set(context: Context, value: Boolean) {
@@ -539,7 +540,9 @@ object SecondScreen {
             // Scrollable, because the panel has no say in how tall it gets: the user picks how
             // many tiles are on it and how tall each one is, and a fixed root simply clipped
             // whatever did not fit off the bottom of the display with no indication it was there.
-            setContentView(
+            // The game HUD sits over the tiles and takes their place while the running game has a
+            // profile (com.armsx2.dualscreen.GameHud); with no profile this is the same panel as before.
+            setContentView(com.armsx2.dualscreen.GameHud.wrap(context,
                 android.widget.ScrollView(context).apply {
                     isFillViewport = true
                     addView(
@@ -550,7 +553,7 @@ object SecondScreen {
                         ),
                     )
                 },
-            )
+            ))
             updateStats()
         }
 
@@ -846,6 +849,7 @@ object SecondScreen {
             }
 
         private fun updateStats() {
+            runCatching { com.armsx2.dualscreen.GameHud.onPanelTick(context) }
             // In the library there is no VM, so save/load/pause/FF/screenshot and the macros are
             // all dead buttons — hide them and say so rather than showing controls that do nothing.
             val inGame = MainActivityRuntime.eState.value == EmuState.RUNNING ||
@@ -1079,11 +1083,13 @@ object SecondScreen {
             super.onStart()
             ticking = true
             handler.post(tick)
+            com.armsx2.dualscreen.GameHud.onPanelStart()
         }
 
         override fun onStop() {
             ticking = false
             handler.removeCallbacks(tick)
+            com.armsx2.dualscreen.GameHud.onPanelStop()
             super.onStop()
         }
     }

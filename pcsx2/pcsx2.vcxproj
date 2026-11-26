@@ -424,6 +424,7 @@
     <ClCompile Include="IopGte.cpp" />
     <ClCompile Include="LayeredSettingsInterface.cpp" />
     <ClCompile Include="PINE.cpp" />
+    <ClCompile Include="DualScreen\DsBridge.cpp" />
     <ClCompile Include="FW.cpp" />
     <ClCompile Include="PerformanceMetrics.cpp" />
     <ClCompile Include="Recording\InputRecording.cpp" />
@@ -977,6 +978,10 @@
     <ClInclude Include="IPU\mpeg2_vlc.h" />
     <ClInclude Include="LayeredSettingsInterface.h" />
     <ClInclude Include="PINE.h" />
+    <ClInclude Include="DualScreen\DsBridge.h" />
+    <ClInclude Include="DualScreen\DsSampler.h" />
+    <ClInclude Include="DualScreen\DsbLayout.h" />
+    <ClInclude Include="DualScreen\EeReader.h" />
     <ClInclude Include="FW.h" />
     <ClInclude Include="PerformanceMetrics.h" />
     <ClInclude Include="Recording\InputRecording.h" />

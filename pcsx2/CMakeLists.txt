@@ -115,6 +115,7 @@ set(pcsx2Sources
 	IopThread/IopThreadMode.cpp
 	IopThread/IopThreadVm.cpp
 	PINE.cpp
+	DualScreen/DsBridge.cpp
 	Mdec.cpp
 	Memory.cpp
 	MMI.cpp
@@ -228,6 +229,10 @@ set(pcsx2Headers
 	IopThread/SharedWord.h
 	LayeredSettingsInterface.h
 	PINE.h
+	DualScreen/DsBridge.h
+	DualScreen/DsSampler.h
+	DualScreen/DsbLayout.h
+	DualScreen/EeReader.h
 	Mdec.h
 	MTGS.h
 	MTVU.h

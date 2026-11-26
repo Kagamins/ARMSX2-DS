@@ -324,6 +324,7 @@ endif()
 
 add_library(emucore SHARED
 	native-lib.cpp
+	dualscreen_jni.cpp
 	remote_play.cpp
 	remote_play_upnp.cpp
 )

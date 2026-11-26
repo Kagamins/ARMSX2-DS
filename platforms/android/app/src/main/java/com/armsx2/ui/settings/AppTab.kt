@@ -573,6 +573,48 @@ fun AppTab() {
                 onChange = { com.armsx2.SecondScreen.setMoveOsd(it) },
             )
 
+            // Game HUD: per-game profiles that turn the panel into a minimap / status / prompt
+            // display fed by live game memory (com.armsx2.dualscreen). Does nothing for a game
+            // with no profile in the dualscreen folder.
+            ToggleRow(
+                label = str("dualscreen.hud.label"),
+                value = com.armsx2.dualscreen.GameHud.enabled.value,
+                description = str("dualscreen.hud.desc"),
+                onChange = { com.armsx2.dualscreen.GameHud.setEnabled(it) },
+            )
+            if (com.armsx2.dualscreen.GameHud.enabled.value) {
+                ToggleRow(
+                    label = str("dualscreen.hud.writes"),
+                    value = com.armsx2.dualscreen.GameHud.allowWrites.value,
+                    description = str("dualscreen.hud.writes.desc"),
+                    onChange = { com.armsx2.dualscreen.GameHud.setAllowWrites(it) },
+                )
+                val hudProfilePicker = rememberLauncherForActivityResult(
+                    ActivityResultContracts.OpenDocument()
+                ) { picked ->
+                    picked?.let {
+                        Toast.makeText(
+                            appContext,
+                            com.armsx2.dualscreen.GameHud.importProfile(appContext, it),
+                            Toast.LENGTH_LONG,
+                        ).show()
+                    }
+                }
+                Row(
+                    Modifier.fillMaxWidth().padding(top = 4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    val pickHud = { hudProfilePicker.launch(arrayOf("*/*")) }
+                    OutlinedButton(
+                        onClick = pickHud,
+                        modifier = Modifier.controllerFocusable("dualscreen.hud.import", onConfirm = pickHud),
+                    ) { Text(str("dualscreen.hud.import")) }
+                    val hudStatus = com.armsx2.dualscreen.GameHud.status.value
+                    if (hudStatus.isNotEmpty()) Text(hudStatus, fontSize = 12.sp)
+                }
+            }
+
             // The panel now takes its colours from whichever theme is selected, so this is only
             // about the GROUND behind the tiles: the theme's own, the library's backdrop for
             // continuity with the screen it sits beside, or black for an OLED second display.

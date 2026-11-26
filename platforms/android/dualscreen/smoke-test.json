@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "id": "smoke-test",
+  "title": "HUD smoke test (any game)",
+  "builds": { "*": { "symbols": { "elf_start": "0x00100000" } } },
+  "sample": { "every_vblanks": 2, "max_hz": 30 },
+  "channels": {
+    "elf.word0": { "at": "elf_start", "type": "u32" },
+    "elf.byte8": { "at": "elf_start+0x8", "type": "u8" }
+  },
+  "actions": {
+    "press_start": { "kind": "pad", "steps": [ { "press": ["start"], "frames": 3 } ] }
+  },
+  "canvas": { "design_aspect": 1.333, "fit": "contain" },
+  "widgets": [
+    { "id": "word", "type": "counter", "rect": [0.05, 0.08, 0.42, 0.28], "value": "elf.word0", "label": "First word at 0x00100000" },
+    { "id": "byte", "type": "bar", "rect": [0.05, 0.44, 0.42, 0.10], "value": "elf.byte8", "max_value": 255, "label": "Byte at +8" },
+    { "id": "start", "type": "button", "rect": [0.55, 0.08, 0.40, 0.28], "label": "START", "on_tap": "press_start" },
+    { "id": "hold", "type": "button", "rect": [0.55, 0.44, 0.40, 0.28], "label": "Hold CROSS", "hold": "cross" }
+  ]
+}

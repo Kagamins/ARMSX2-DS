@@ -11,6 +11,7 @@
 #include "DEV9/DEV9.h"
 #include "DebugTools/DebugInterface.h"
 #include "DebugTools/SymbolImporter.h"
+#include "DualScreen/DsBridge.h"
 #include "Elfheader.h"
 #include "EECycleRate.h"
 #include "EECycleRateSampler.h"
@@ -2778,6 +2779,7 @@ bool VMManager::DoLoadState(const char* filename, Error* error)
 
 	Host::OnSaveStateLoaded(filename, true);
 	PadScript::OnStateLoaded();
+	DualScreen::OnStateLoaded();
 	if (g_InputRecording.isActive())
 	{
 		g_InputRecording.handleLoadingSavestate();
@@ -3957,6 +3959,9 @@ void VMManager::Internal::VSyncOnCPUThread()
 	}
 
 	Achievements::FrameUpdate();
+
+	// Second-screen game HUD: one relaxed load unless a frontend installed a profile's program.
+	DualScreen::OnVSync(s_current_crc, s_elf_text_range.first, s_elf_text_range.second);
 
 	PollDiscordPresence();
 

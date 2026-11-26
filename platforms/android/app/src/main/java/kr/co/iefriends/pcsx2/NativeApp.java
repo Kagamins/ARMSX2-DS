@@ -603,6 +603,22 @@ public class NativeApp {
 		String driverDir, String driverName,
 		String redirectDir, String hookLibDir);
 
+	// ---- Second-screen game HUD (com.armsx2.dualscreen; native side in dualscreen_jni.cpp) ----
+	/** Hand the core a compiled HUD profile. Returns null on success, else why it was refused. */
+	public static native String dsInstallProgram(byte[] program);
+	/** Stop sampling game memory for the HUD. */
+	public static native void dsUninstall();
+	/** Allow or refuse the memory-write actions a profile declares. Off by default. */
+	public static native void dsSetWritesEnabled(boolean enabled);
+	/** A direct buffer over state slot 0..2 of the telemetry block; valid for the process lifetime. */
+	public static native java.nio.ByteBuffer dsSlot(int index);
+	/** Index of the newest complete state slot, or -1 if nothing new. Main thread only. */
+	public static native int dsLatest();
+	/** Copy pending events into a direct buffer as 16-byte records; returns the count. Main thread only. */
+	public static native int dsPollEvents(java.nio.ByteBuffer buffer);
+	/** Queue a profile's write action. False when the queue is full. */
+	public static native boolean dsPushWrite(int action, int arg, int nonce, int epoch);
+
 	public static native void setPadVibration(boolean isonoff);
 	public static native void setPadButton(int index, int range, boolean iskeypressed);
 	/** Local co-op: like setPadButton but routes to PS2 controller port 0 (Player 1)
